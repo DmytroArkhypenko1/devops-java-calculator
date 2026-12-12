@@ -14,7 +14,7 @@ A Spring Boot web calculator supporting addition, subtraction, multiplication an
 
 This project demonstrates GitHub project planning, feature branches, pull requests, automated testing and continuous integration.
 
-**Current status: reviewing documentation, awaits release.**
+**Current status: version 1.0.0 released.**
 
 ## Features
 
@@ -190,9 +190,19 @@ The job:
 
 The workflow uses read-only repository permissions and a 15-minute job timeout. A failed build or test fails the job.
 
-Open **Actions -> Calculator CI -> a run -> test-main** to inspect its output.
+Open **Actions -> Calculator CI -> a run -> test-and-build** to inspect its output.
 
 CI failure detection was demonstrated by temporarily changing an expected test result on the feature branch, observing a failed run, restoring the assertion and confirming a successful run before merging.
+
+### Justification
+
+GitHub Actions was chosen to implement continuous integration due to its built-in integration with GitHub repositories and pull requests.
+
+The pipeline is triggered by pull requests and changes pushed to the dev or main repositories, and can also be run manually.
+
+The pipeline performs repository ckeckout, sets up the Java 21 environment, runs a Maven build check, executes automated tests, and explicitly runs a set of JUnit tests.
+
+Running the pipeline before integration helps to identify defects at an early stage by flagging failed test runs.
 
 ## Branching strategy
 
@@ -232,6 +242,14 @@ git switch -c feature/example-task
 
 A release PR merges `dev` into `main` using **Create a merge commit**, preserving the original commits and their Issue references.
 
+### Justification
+
+The reason for chosing this branching strategy is to isolate development and stable releases. Feature branches allows independent development and testing for each change and feature, without affecting stability of the main branch.
+
+Development branch provides and intermediate integration stage, where we can check and combine all completed features before release.
+
+Pull Requests were used to give an ability to review changes in the code, understand implementation details, link relevant issues and check test results before merging.
+
 ## Commit messages and Issue references
 
 Every development commit must reference its related Issue.
@@ -248,13 +266,28 @@ Use `Closes` when the implementation and its required verification are complete:
 feat: complete multiplication with tests (Closes #4)
 ```
 
-The number above is an example; use the actual GitHub Issue number.
+The number above is an example. Use the actual GitHub Issue number.
 
 With `main` as the default branch, a closing commit does not close an Issue while it is only on a feature branch or `dev`. GitHub closes the Issue when that commit reaches `main`.
 
 PR descriptions must also include the related Issue, a summary of the changes and actual validation results.
 
 The release Issue uses `Refs` and remains open until post-merge checks, tagging and publication are complete.
+
+### Justification
+
+For commit naming i used Conventional Commits inspired style, to maintain consistent and understandable commit history.
+
+I used prefixes like 'feat', 'fix', 'test', 'docs' and 'ci' to describe purpose of incoming changes.
+
+Also issue references were included in commits using this sctructure:
+
+```text
+feat: add multiplication method (Refs #4)
+feat: complete multiplication with tests (Closes #4)
+```
+
+Refs keyowrd was used to show connection between the commit and the Issue. Closes tells that task is done and also gives ability to cloase Issue automatically by merging the commit into default branch (main).
 
 ## Project planning
 
@@ -275,6 +308,29 @@ Each Issue includes a description, tasks, acceptance criteria, Definition of Rea
 - **Statuses:** Todo -> In Progress -> Ready for release -> Done.
 
 Issues are moved to **Ready for release** after their verified changes are merged into `dev`. The Project's **Item closed** workflow should be configured to move closed Issues to **Done**.
+
+### Justification
+
+GitHub issues were used to describe and track development tasks. Each issue represents a specific piece of work and contains relevant planning information:
+
+- Description of task, requirements for its emplementation.
+- Acceptance criteria.
+- DoR (Definition of Ready).
+- DoR (Definition of Done).
+- Dependencies, priority, effort estimation.
+- Related branch, milestone, labels and sprint.
+
+This approach helps define clear requirements before starting development and set measurable conditions for determining whether a task completed successfully.
+
+Also Issues can be linked to commits and Pull Requests. This allows to track connection between project requirements, implementation and verification. 
+
+For visualising development progress and centralised task management I choose to use Kanban like GitHub Project Board with pattern 'Todo' - 'In Progress' - 'Ready for release' - 'Done'.
+
+'Ready for release' column was added to move completed issues to it after megring changes to dev branch. Moving issue to column 'Done' happens automatically after closing issue by merging all changes to default branch using 'Closes #number' keyword.
+
+Project was split in three Milestones mentioned above. This structure follows logical dependencies between project components. First calculation core logic was built, then after the web interface and in the end final validation and release.
+
+Sprints were used to split development into manageable periods with short term objectives and organise development into iterations.
 
 ## Repository structure
 
@@ -301,11 +357,17 @@ README.md
 SECURITY.md
 ```
 
-## Planned release
-
-The first planned release is `v1.0.0`.
+## Release Management
 
 Before publishing, the integrated application will be checked through automated tests and browser verification. The release PR will merge `dev` into `main`, followed by verification of CI on `main`, creation of the release tag and publication of release notes.
+
+### Justification
+
+First stable version of a calculator was released with tag v1.0.0. This follows MAJOR.MINOR.PATCH versioning format. 
+
+This version was selected beacuse it represents first stable version of the calculator with intended functionality.
+
+Tags gives a permanent reference to a specific version of source code. This improves reproducibility and gives an ability to retrieve any previous release version independently of ongoing development.
 
 ## Troubleshooting
 
